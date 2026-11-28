@@ -1,36 +1,60 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SkillPilot
 
-## Getting Started
+A private command centre for AI/ML freelancers. It pulls AI/ML gigs from job boards and freelance
+marketplaces, scores each for reliability, ranks them against your own skill profile, and drafts tailored
+proposals with Claude. Built for a private group of 25–30 practitioners (live as "AI/ML Freelance Hub").
 
-First, run the development server:
+**Live (invite-only):** https://skillpilot-mauve.vercel.app
+
+## Modules
+
+- **Feed and jobs** — daily multi-source ingestion with precision screening (signal in title and tags,
+  not boilerplate).
+- **Personal ranker** — match score split into skill overlap, rate alignment and recency; fixed budgets kept
+  out of hourly-rate math.
+- **Proposals** — three Claude-drafted variants per job, tuned to the platform, capped per member per day.
+- **Tracker** — applications and outcomes.
+- **Roadmap** — skill gaps mapped to learning resources (79 skills across 10 clusters).
+- **Platforms and community** — platform reviews and group intelligence.
+- **Weekly digest** email (with opt-out) and an admin audit view.
+
+## Stack
+
+Next.js 16 · React 19 · Supabase (Postgres, Auth) · Drizzle ORM · Anthropic SDK · Resend + React Email ·
+Vercel Cron · Vitest.
+
+## Run locally
 
 ```bash
+npm install
+npm run db:migrate
+npm run seed:all          # skills, platforms, learning resources
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URL` | Supabase Postgres |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | Supabase |
+| `ANTHROPIC_API_KEY` | Proposal drafting |
+| `FINDWORK_API_KEY` | Job ingestion source |
+| `RESEND_API_KEY` | Weekly digest email |
+| `CRON_SECRET` | Protects `/api/cron/*` |
+| `ADMIN_EMAILS` | Comma-separated admin accounts |
+| `NEXT_PUBLIC_SITE_URL` | Links in emails |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scheduled jobs (`vercel.json`)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Route | Schedule (UTC) |
+|---|---|
+| `/api/cron/ingest` | Daily 05:00 |
+| `/api/cron/refresh-matches` | Daily 01:00 |
+| `/api/cron/weekly-digest` | Mondays 07:00 |
+| `/api/cron/keepalive` | Every 3 days |
 
-## Learn More
+## Tests
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm test
+npm run lint
+```
